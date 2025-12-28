@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Hope — Dreamy Anime</title>
+  <style>
+    body {
+      margin:0; padding:0;
+      font-family:'Poppins',sans-serif;
+      overflow-x:hidden; overflow-y:auto;
+      background:linear-gradient(120deg,#ffe6f7,#e6f7ff,#f9ffe6);
+      background-size:400% 400%;
+      animation:bgShift 30s ease infinite;
+    }
+    @keyframes bgShift {
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+
+    /* container */
+    .container {
+      position:relative;
+      z-index:10;
+      max-width:800px;
+      margin:0 auto;
+      padding:20px;
+      text-align:center;
+      background:rgba(255,255,255,0.5);
+      border-radius:20px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.1);
+      backdrop-filter:blur(10px);
+    }
+
+    /* headline */
+    .headline {
+      font-size:2.5rem;
+      font-weight:bold;
+      animation:floaty 6s ease-in-out infinite, glowPulse 8s ease-in-out infinite;
+      background:linear-gradient(90deg,#ff9ecb,#9ecbff,#baffc9,#ff9ecb);
+      background-size:300% 300%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:0 0 12px rgba(255,180,255,0.6);
+    }
+    @keyframes floaty {
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-10px);}
+    }
+    @keyframes glowPulse {
+      0%{text-shadow:0 0 8px rgba(255,200,255,0.5);}
+      50%{text-shadow:0 0 20px rgba(150,200,255,0.9);}
+      100%{text-shadow:0 0 8px rgba(255,200,255,0.5);}
+    }
+
+    /* buttons */
+    .btn {
+      padding:10px 18px;
+      border:none;
+      border-radius:25px;
+      background:linear-gradient(45deg,#ffc6ff,#b5f7ff,#ffd6a5);
+      background-size:200% 200%;
+      color:#444;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+      transition:all 0.3s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:hover {
+      transform:scale(1.07);
+      box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    }
+    .btn::after {
+      content:"";
+      position:absolute;
+      left:50%;top:50%;
+      width:0;height:0;
+      background:rgba(255,255,255,0.6);
+      border-radius:50%;
+      transform:translate(-50%,-50%);
+      transition:width 0.5s,height 0.5s;
+      z-index:0;
+    }
+    .btn:active::after {
+      width:200%;height:200%;
+      transition:0s;
+    }
+
+    /* affirmations */
+    .affirm {
+      font-size:1.3rem;
+      margin:20px 0;
+      min-height:50px;
+      transition:opacity 1s;
+    }
+
+    /* floating stuff */
+    .cloud {position:fixed;top:10%;width:200px;height:80px;
+      background:rgba(255,255,255,0.8);border-radius:50%;
+      filter:blur(4px);animation:cloudMove 60s linear infinite;}
+    @keyframes cloudMove {0%{left:-250px;}100%{left:110%;}}
+
+    .ray {position:fixed;top:0;left:0;width:100%;height:100%;
+      background:linear-gradient(120deg,rgba(255,255,255,0.2),transparent);
+      animation:rayMove 20s linear infinite;}
+    @keyframes rayMove {0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+
+    .petal {
+      position:fixed;width:20px;height:20px;
+      background:rgba(255,182,193,0.7);
+      border-radius:50%;
+      animation:fall 15s linear infinite;
+    }
+    @keyframes fall {
+      0%{transform:translateY(-10%) rotate(0);}
+      100%{transform:translateY(110vh) rotate(360deg);}
+    }
+
+    .sparkle {position:fixed;width:8px;height:8px;
+      background:radial-gradient(circle,#fff,#ffb3ff);
+      border-radius:50%;opacity:0.8;
+      animation:sparkle 6s ease-in-out infinite;}
+    @keyframes sparkle {
+      0%,100%{transform:scale(0.5);opacity:0;}
+      50%{transform:scale(1.2);opacity:1;}
+    }
+    .sparkle.rainbow {
+      background:radial-gradient(circle at center,#ff99cc 0%,#ffe066 40%,#99e2ff 80%);
+    }
+
+    .floating-letter {
+      position:fixed;color:#555;
+      font-weight:500;
+      white-space:nowrap;
+      opacity:0.7;
+    }
+
+    /* popup */
+    .popup {
+      position:fixed;top:50%;left:50%;
+      transform:translate(-50%,-50%) scale(0.8);
+      background:rgba(255,255,255,0.9);
+      padding:20px;border-radius:15px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.3);
+      display:none;z-index:50;
+      transition:all 0.4s ease;
+    }
+    .popup.show {
+      display:block;transform:translate(-50%,-50%) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <!-- drifting clouds -->
+  <div class="cloud" style="top:20%;animation-duration:70s;"></div>
+  <div class="cloud" style="top:40%;animation-duration:90s;"></div>
+  <div class="cloud" style="top:60%;animation-duration:110s;"></div>
+
+  <!-- rays -->
+  <div class="ray"></div>
+
+  <!-- petals container -->
+  <div id="petals"></div>
+
+  <!-- sparkles container -->
+  <div id="sparkles"></div>
+
+  <!-- floating letters/messages -->
+  <div id="floating-root"></div>
+
+  <!-- main container -->
+  <div class="container">
+    <h1 class="headline">Daily Hope</h1>
+    <div id="affirm" class="affirm">You are worthy of calm and cheering light.</div>
+    <div>
+      <button class="btn" id="newBtn">New Affirmation</button>
+      <button class="btn" id="saveBtn">♡ Save</button>
+      <button class="btn" id="viewBtn">Favorites</button>
+      <button class="btn" id="musicToggle">▶︎ Music</button>
+      <button class="btn" id="langBtn">عربي / English</button>
+    </div>
+  </div>
+
+  <!-- popup -->
+  <div id="popup" class="popup">
+    <h3>Your Favorites</h3>
+    <div id="favList"></div>
+    <button class="btn" id="clearAll">Clear</button>
+    <button class="btn" id="closePopup">Close</button>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8b3d7c.mp3?filename=spring-ambience-11222.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /* affirmations + prayers */
+    const affirmations = {
+      en: [
+        "I am enough just as I am.",
+        "Small steps forward are still progress.",
+        "I deserve rest and renewal.",
+        "Kindness begins with me.",
+        "I release what I cannot change.",
+        "I am rooted and I am growing.",
+        "Hope is a practice, not a pass.",
+        "I celebrate the little wins.",
+        "Peace flows through me like soft light.",
+        "My heart holds endless courage.",
+        "Every sunrise is a new beginning.",
+        "May you be granted ease in every step.",
+        "May peace settle softly in your heart.",
+        "May your burdens be lifted gently."
+      ],
+      ar: [
+        "أنا كافية كما أنا.",
+        "الخطوات الصغيرة هي تقدم أيضًا.",
+        "أستحق الراحة والتجديد.",
+        "اللطف يبدأ بي.",
+        "أُحرّر ما لا أستطيع تغييره.",
+        "أنا متجذرة وأنا أنمو.",
+        "الأمل ممارسة وليس صدفة.",
+        "أحتفل بالإنجازات الصغيرة.",
+        "السلام يتدفق في داخلي مثل الضوء.",
+        "قلبي يحمل شجاعة بلا حدود.",
+        "كل شروق شمس بداية جديدة.",
+        "اللهم امنحك الراحة في كل خطوة.",
+        "اللهم أنزل السلام في قلبك برفق.",
+        "اللهم خفف أثقالك برحمة."
+      ]
+    };
+
+    let lang = localStorage.getItem('lang') || 'en';
+    let currentAffirm = "";
+
+    function showAffirm() {
+      const arr = affirmations[lang];
+      const newAffirm = arr[Math.floor(Math.random()*arr.length)];
+      document.getElementById("affirm").style.opacity=0;
+      setTimeout(()=>{
+        document.getElementById("affirm").textContent=newAffirm;
+        document.getElementById("affirm").style.opacity=1;
+        currentAffirm=newAffirm;
+      },600);
+    }
+
+    document.getElementById("newBtn").onclick=showAffirm;
+
+    /* favorites */
+    function getFavs(){return JSON.parse(localStorage.getItem('favs')||'[]');}
+    function saveFavs(f){localStorage.setItem('favs',JSON.stringify(f));}
+
+    document.getElementById("saveBtn").onclick=()=>{
+      let favs=getFavs();
+      if(!favs.includes(currentAffirm)){
+        favs.push(currentAffirm);
+        saveFavs(favs);
+        burstConfetti();
+      }
+    };
+    document.getElementById("viewBtn").onclick=()=>{
+      let favs=getFavs();
+      document.getElementById("favList").innerHTML=favs.map(f=>"<p>"+f+"</p>").join("")||"<em>No favorites yet</em>";
+      document.getElementById("popup").classList.add("show");
+    };
+    document.getElementById("closePopup").onclick=()=>document.getElementById("popup").classList.remove("show");
+    document.getElementById("clearAll").onclick=()=>{saveFavs([]);document.getElementById("favList").innerHTML="";};
+
+    /* language toggle */
+    document.getElementById("langBtn").onclick=()=>{
+      lang=(lang==='en'?'ar':'en');
+      localStorage.setItem('lang',lang);
+      showAffirm();
+    };
+
+    /* background music + sparkles */
+    const music=document.getElementById("bgMusic");
+    let musicOn=false;
+    document.getElementById("musicToggle").onclick=()=>{
+      if(!musicOn){music.play();musicOn=true;}
+      else{music.pause();musicOn=false;}
+    };
+    music.addEventListener("timeupdate",()=>{
+      if(Math.random()<0.2) addSparkle();
+    });
+
+    /* petals */
+    function addPetal(){
+      const p=document.createElement("div");
+      p.className="petal";
+      p.style.left=Math.random()*100+"vw";
+      p.style.animationDuration=10+Math.random()*10+"s";
+      p.style.background=`rgba(255,${150+Math.random()*100},${180+Math.random()*75},0.7)`;
+      document.getElementById("petals").appendChild(p);
+      setTimeout(()=>p.remove(),15000);
+    }
+    setInterval(addPetal,800);
+
+    /* sparkles */
+    function addSparkle(){
+      const s=document.createElement("div");
+      s.className="sparkle"+(Math.random()<0.3?" rainbow":"");
+      s.style.left=Math.random()*100+"vw";
+      s.style.top=Math.random()*100+"vh";
+      document.getElementById("sparkles").appendChild(s);
+      setTimeout(()=>s.remove(),6000);
+    }
+    setInterval(()=>{if(Math.random()<0.3)addSparkle();},3000);
+
+    /* floating messages */
+    const messages=["A quiet cheer for you","Breathe in warmth","Soft light on your shoulders","You are not alone","Blessings flow gently","Your path is touched with light"];
+    function createFloatingMessage(){
+      const node=document.createElement("div");
+      node.className="floating-letter";
+      node.textContent=messages[Math.floor(Math.random()*messages.length)];
+      node.style.left=Math.random()*100+"vw";
+      node.style.top="100vh";
+      node.style.fontSize=14+Math.random()*12+"px";
+      document.getElementById("floating-root").appendChild(node);
+      node.animate([
+        {transform:"translateY(0)",opacity:0},
+        {transform:"translateY(-120vh)",opacity:1}
+      ],{duration:15000+Math.random()*10000,easing:"linear"})
+      .onfinish=()=>node.remove();
+    }
+    setInterval(()=>{if(Math.random()<0.6)createFloatingMessage();},4000);
+
+    /* confetti */
+    function burstConfetti(){
+      for(let i=0;i<20;i++){
+        const c=document.createElement("div");
+        c.className="sparkle rainbow";
+        c.style.left=Math.random()*100+"vw";
+        c.style.top=Math.random()*100+"vh";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),2000);
+      }
+    }
+
+    showAffirm();
+  </script>
+</body>
+</html>
